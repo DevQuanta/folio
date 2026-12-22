@@ -1,0 +1,200 @@
+/* Folio editor — a full-screen, content-first surface.
+   Chrome is deliberately thin: a slim bar, a quiet toolbar, and one centred
+   column of writing. The paper "box" is gone; the page is the canvas. */
+
+.app-shell { height: 100dvh; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
+
+/* --- top bar --- */
+.editor-bar { flex: 0 0 auto; display: flex; align-items: center; gap: .9rem; padding: .5rem clamp(.8rem, 3vw, 1.4rem); background: var(--brand); color: var(--brand-ink); border-bottom: 1px solid #ffffff1c; z-index: 20; }
+.editor-brand { font-family: var(--heading); font-weight: 700; font-size: 1.3rem; letter-spacing: -.05em; color: var(--brand-ink); text-decoration: none; }
+.editor-brand span { color: var(--accent); }
+.editor-bar .portal-save-status { color: #cabfe0; }
+.editor-bar .portal-save-status[data-state="pending"], .editor-bar .portal-save-status[data-state="saving"] { color: var(--accent); }
+.editor-bar .portal-save-status[data-state="error"], .editor-bar .portal-save-status[data-state="conflict"] { color: #ffb4a6; }
+.editor-bar .portal-retry { color: var(--accent); }
+.editor-bar-actions { margin-left: auto; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.bar-button { display: inline-flex; align-items: center; gap: .35rem; background: transparent; border: 1px solid #ffffff30; color: var(--brand-ink); border-radius: .35rem; padding: .4rem .7rem; font: 700 .82rem var(--body); cursor: pointer; text-decoration: none; }
+.bar-button:hover { background: #ffffff1c; }
+.bar-button svg { width: 1rem; height: 1rem; }
+.bar-button[aria-pressed="true"] { background: var(--accent); color: var(--brand); border-color: var(--accent); }
+.bar-button--icon { padding: .4rem; width: 2.1rem; justify-content: center; }
+
+/* --- toolbar --- */
+.editor-toolbar { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .1rem; padding: .3rem clamp(.6rem, 3vw, 1.2rem); background: var(--toolbar-bg); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); z-index: 15; }
+.writing-group { display: inline-flex; align-items: center; gap: .15rem; flex-wrap: nowrap; padding-inline: .45rem; border-right: 1px solid var(--line); }
+.writing-group:first-child { padding-left: 0; }
+.writing-group--last { border-right: 0; }
+.writing-icon-button, .writing-insert-button { display: inline-grid; place-items: center; background: transparent; color: var(--ink); border: 1px solid transparent; border-radius: .3rem; min-width: 2.1rem; min-height: 2.1rem; padding: .32rem; cursor: pointer; font-size: 1rem; line-height: 1; }
+.writing-icon-button svg, .writing-insert-button svg { width: 1.15rem; height: 1.15rem; }
+.writing-insert-button { display: inline-flex; align-items: center; gap: .3rem; font-size: .82rem; font-weight: 700; padding-inline: .5rem; font-family: var(--mono); }
+.writing-icon-button:hover:not(:disabled), .writing-insert-button:hover:not(:disabled) { background: var(--hover); }
+.writing-icon-button[aria-pressed="true"] { background: var(--chip-bg); color: var(--chip-ink); border-color: var(--field-border); }
+.writing-icon-button:disabled { opacity: .31; cursor: default; }
+.writing-letter { font-family: var(--body); font-weight: 700; }
+.writing-style { min-height: 2.1rem; padding: .2rem .45rem; color: var(--ink); background: transparent; border: 1px solid transparent; border-radius: .3rem; font-size: .85rem; font-weight: 700; cursor: pointer; max-width: 140px; }
+.writing-style:hover { background: var(--hover); }
+
+/* --- body: centred column + optional side panel --- */
+.editor-body { flex: 1; min-height: 0; display: flex; }
+.editor-scroll { flex: 1; min-width: 0; overflow-y: auto; scroll-behavior: smooth; }
+.editor-column { width: min(100%, 46rem); margin-inline: auto; padding: clamp(2rem, 6vh, 4.5rem) clamp(1.3rem, 5vw, 2.4rem) 45vh; }
+.editor-content { min-height: 40vh; }
+.editor-title { display: block; width: 100%; border: 0; background: transparent; color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.14; letter-spacing: -.045em; padding: 0 0 .55rem; margin-bottom: 1.1rem; resize: none; overflow: hidden; outline: none; }
+.editor-title::placeholder { color: var(--muted); opacity: .7; }
+.editor-title:focus-visible { outline: none; }
+
+.editor-status { flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center; gap: .1rem; padding: .3rem .9rem; font-size: .74rem; font-weight: 600; color: var(--muted); background: var(--bg); border-top: 1px solid var(--line); }
+.writing-load-status { color: var(--muted); font-size: .9rem; }
+.writing-load-status[hidden] { display: none; }
+
+.editor-side { flex: 0 0 auto; width: 19rem; overflow-y: auto; border-left: 1px solid var(--line); background: var(--surface-2); padding: 1.3rem 1.2rem 3rem; display: none; }
+.app-shell[data-side="open"] .editor-side { display: block; }
+.context-panel { border-top: 1px solid var(--line); padding-top: .95rem; margin-top: 1rem; }
+.context-panel:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.context-panel h2 { font-family: var(--heading); font-size: 1.02rem; letter-spacing: -.02em; }
+.context-hint { color: var(--muted); font-size: .8rem; line-height: 1.5; margin-top: .4rem; }
+.context-hint code { font-family: var(--mono); background: var(--chip-bg); padding: .05em .3em; border-radius: .25rem; }
+.context-links { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .45rem; font-size: .9rem; }
+.context-links a { color: var(--link); text-decoration: none; font-weight: 600; }
+.context-links a:hover { text-decoration: underline; }
+.context-empty { color: var(--muted); font-size: .84rem; }
+.outline { list-style: none; margin: .6rem 0 0; padding: 0; }
+.outline-item button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: .22rem .3rem; border-radius: .25rem; font: 500 .87rem/1.35 var(--body); color: var(--ink); cursor: pointer; }
+.outline-item button:hover { background: var(--hover); }
+.outline-level-1 button { font-weight: 700; }
+.outline-level-2 button { padding-left: .9rem; }
+.outline-level-3 button { padding-left: 1.7rem; }
+.outline-level-4 button, .outline-level-5 button, .outline-level-6 button { padding-left: 2.4rem; font-size: .82rem; color: var(--muted); }
+
+/* --- focus mode: writing and nothing else --- */
+.app-shell[data-focus-mode="on"] .editor-toolbar { display: none; }
+.app-shell[data-focus-mode="on"] .editor-side { display: none !important; }
+.app-shell[data-focus-mode="on"] .editor-status { display: none; }
+.app-shell[data-focus-mode="on"] .editor-bar { background: transparent; border-bottom-color: transparent; color: var(--ink); }
+.app-shell[data-focus-mode="on"] .editor-bar .portal-save-status,
+.app-shell[data-focus-mode="on"] .editor-bar .portal-save-status[data-state="pending"],
+.app-shell[data-focus-mode="on"] .editor-bar .portal-save-status[data-state="saving"] { color: var(--muted); }
+.app-shell[data-focus-mode="on"] .editor-brand { color: var(--ink); opacity: .55; }
+.app-shell[data-focus-mode="on"] .editor-bar-actions > *:not(.bar-button--focus) { display: none; }
+.app-shell[data-focus-mode="on"] .bar-button--focus { border-color: var(--field-border); color: var(--ink); }
+.app-shell[data-focus-mode="on"] .editor-column { padding-top: clamp(3rem, 10vh, 7rem); }
+
+/* --- document content (shared with the reading view) --- */
+.manuscript-content { font-size: clamp(1.06rem, 1.1vw, 1.18rem); line-height: 1.8; }
+.manuscript-content > :first-child { margin-top: 0; }
+.manuscript-content p, .manuscript-content ul, .manuscript-content ol,
+.manuscript-content blockquote, .manuscript-content pre, .manuscript-content table { margin-block: 0 .9em; }
+.manuscript-content h1, .manuscript-content h2, .manuscript-content h3,
+.manuscript-content h4, .manuscript-content h5, .manuscript-content h6 { font-family: var(--heading); line-height: 1.2; letter-spacing: -.03em; margin: 1.5em 0 .45em; }
+.manuscript-content h1 { font-size: 1.7em; }
+.manuscript-content h2 { font-size: 1.42em; }
+.manuscript-content h3 { font-size: 1.2em; }
+.manuscript-content a { color: var(--link); }
+.manuscript-content code { font-family: var(--mono); font-size: .9em; background: var(--chip-bg); padding: .1em .35em; border-radius: .25rem; }
+.manuscript-content pre { background: var(--code-bg); color: var(--code-ink); padding: 1rem 1.15rem; border-radius: .4rem; overflow-x: auto; }
+.manuscript-content pre code { background: none; color: inherit; padding: 0; font-size: .92em; }
+.manuscript-content blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); font-style: italic; }
+.manuscript-content ul, .manuscript-content ol { padding-left: 1.35rem; }
+.manuscript-content li { margin-block: .22em; }
+/* Uniform list rhythm: a paragraph inside a list item carries no margin of its own. */
+.manuscript-content li p { margin-block: 0; }
+.manuscript-content li p + p { margin-top: .55em; }
+.manuscript-content hr { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0; }
+.manuscript-content img.folio-image { max-width: 100%; height: auto; border-radius: .15rem; display: block; margin-block: 1em; }
+.manuscript-content table { border-collapse: collapse; width: 100%; font-size: .95em; }
+.manuscript-content th, .manuscript-content td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; }
+.manuscript-content th { background: var(--hover); }
+.manuscript-content .footnotes { font-size: .85em; color: var(--muted); border-top: 1px solid var(--line); margin-top: 2em; padding-top: 1em; }
+
+/* Task lists — identical structure and alignment in the editor and reading view.
+   The checkbox lives in a one-line-tall cell and is centred on the line's optical
+   middle (the raw em-box centre sits high for this font). */
+.manuscript-content ul:has(> .task-list-item),
+.manuscript-content ul.contains-task-list { list-style: none; padding-left: .1rem; }
+.manuscript-content .task-list-item,
+.tiptap ul[data-type="taskList"] li { display: flex; align-items: flex-start; gap: .55rem; }
+.tiptap ul[data-type="taskList"] li > div { flex: 1; min-width: 0; }
+.manuscript-content .task-checkbox,
+.tiptap ul[data-type="taskList"] li > label {
+    flex: 0 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    height: 1.8em; margin: 0;
+}
+.manuscript-content input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 1.06em; height: 1.06em;
+    margin: 0;
+    accent-color: var(--link);
+    cursor: pointer;
+    transform: translateY(var(--task-nudge, .1em));
+}
+/* A read-only task checkbox looks identical but cannot be toggled. */
+.folio-prose input[type="checkbox"] { pointer-events: none; }
+.wikilink { color: var(--link); text-decoration: none; border-bottom: 1px solid var(--field-border); }
+.wikilink:hover { background: var(--hover); }
+.wikilink--missing { color: var(--danger); border-bottom-style: dotted; }
+
+/* ProseMirror specifics */
+.tiptap { outline: none; min-height: 40vh; caret-color: var(--link); cursor: text; }
+.tiptap p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted); opacity: .75; float: left; height: 0; pointer-events: none; }
+.tiptap .ProseMirror-selectednode { outline: 3px solid var(--link); outline-offset: 4px; }
+.tiptap a { cursor: text; }
+.tiptap ::selection, .manuscript-content ::selection { background: var(--sel); }
+.tiptap ul[data-type="taskList"] { list-style: none; padding-left: .1rem; }
+.tiptap table { border-collapse: collapse; width: 100%; margin-block: .9em; table-layout: fixed; }
+.tiptap table td, .tiptap table th { border: 1px solid var(--line); padding: .4rem .55rem; vertical-align: top; position: relative; }
+.tiptap table th { background: var(--hover); font-weight: 700; }
+.tiptap .selectedCell:after { content: ""; position: absolute; inset: 0; background: var(--sel); opacity: .5; pointer-events: none; }
+.tiptap pre { background: var(--code-bg); color: var(--code-ink); padding: 1rem 1.15rem; border-radius: .4rem; overflow-x: auto; }
+.tiptap pre code { background: none; color: inherit; }
+.tiptap code { font-family: var(--mono); font-size: .9em; background: var(--chip-bg); padding: .1em .35em; border-radius: .25rem; }
+.tiptap blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; color: var(--muted); }
+.tiptap img.folio-image { max-width: 100%; height: auto; border-radius: .15rem; cursor: grab; }
+.tiptap img.folio-image.ProseMirror-selectednode { cursor: grabbing; }
+
+/* WYSIWYG maths (KaTeX nodes) */
+.tiptap-mathematics-render { cursor: pointer; border-radius: .25rem; padding: .05em .15em; transition: background-color .12s ease; }
+.tiptap-mathematics-render--editable:hover { background: var(--hover); }
+.tiptap-mathematics-render[data-type="block-math"] { display: block; text-align: center; margin-block: .8em; }
+.tiptap-mathematics-render[data-type="inline-math"] { display: inline; }
+.tiptap-mathematics-editing { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: .25rem; }
+
+/* Inline LaTeX editor (anchored to the formula) */
+.inline-editor { position: fixed; z-index: 60; display: flex; gap: .4rem; align-items: center; background: var(--surface); border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: .35rem; box-shadow: 0 1rem 3rem #00000055; padding: .45rem .5rem; }
+.inline-editor input { font-family: var(--mono); font-size: .88rem; border: 1px solid var(--field-border); background: var(--bg); color: var(--ink); padding: .4rem .5rem; border-radius: .25rem; min-width: min(30rem, 60vw); outline: none; }
+.inline-editor input:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+/* WYSIWYG diagrams (Mermaid preview widget) */
+.mermaid-preview { margin: .4rem 0 1.3rem; padding: .7rem; border: 1px dashed var(--line); border-radius: .4rem; background: var(--surface); text-align: center; overflow-x: auto; }
+.mermaid-preview svg { max-width: 100%; height: auto; }
+.mermaid-preview-pending, .mermaid-preview-error { color: var(--muted); font-size: .84rem; font-style: italic; }
+
+/* Dialogs */
+.writing-dialog { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-top: 4px solid var(--accent); border-radius: .35rem; padding: clamp(1.1rem, 4vw, 1.8rem); max-width: min(30rem, calc(100vw - 2rem)); width: 100%; box-shadow: 0 1rem 4rem #00000055; }
+.writing-dialog::backdrop { background: #0b071699; }
+.writing-dialog[open] { display: grid; gap: 1rem; }
+.writing-dialog h2 { font-size: 1.4rem; }
+.writing-dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; flex-wrap: wrap; }
+.writing-dialog-status:empty { display: none; }
+.writing-dialog-status { font-size: .86rem; color: var(--muted); }
+.writing-dialog-status[data-error="true"] { color: var(--danger); }
+
+/* Wiki-link suggestion menu (positioned at the caret by JS) */
+.wikilink-menu { position: fixed; z-index: 40; min-width: 14rem; max-width: 22rem; max-height: 15rem; overflow-y: auto; background: var(--surface); border: 1px solid var(--line-strong); border-top: 3px solid var(--accent); border-radius: .35rem; box-shadow: 0 1rem 3rem #00000055; padding: .3rem; }
+.wikilink-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; padding: .45rem .6rem; border-radius: .25rem; cursor: pointer; font: inherit; color: var(--ink); }
+.wikilink-menu button:hover, .wikilink-menu button[aria-selected="true"] { background: var(--hover); }
+.wikilink-menu .wikilink-new { color: var(--link); font-weight: 700; }
+
+@media (max-width: 900px) {
+    .editor-side { position: fixed; top: 0; right: 0; bottom: 0; width: min(20rem, 86vw); z-index: 30; box-shadow: -1rem 0 3rem #00000033; }
+    .editor-column { padding-bottom: 30vh; }
+}
+@media (max-width: 700px) {
+    .editor-bar { flex-wrap: wrap; gap: .5rem; }
+    .editor-bar-actions { width: 100%; margin-left: 0; }
+    .bar-button { flex: 1; justify-content: center; }
+    .bar-button--icon { flex: 0 0 auto; }
+    .editor-toolbar { justify-content: flex-start; }
+    .writing-style { max-width: 108px; }
+    .editor-column { padding-inline: 1.15rem; }
+}

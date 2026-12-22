@@ -1,0 +1,7 @@
+.venv
+editor/node_modules
+vault
+data
+.git
+static/js/editor.bundle.js
+static/vendor

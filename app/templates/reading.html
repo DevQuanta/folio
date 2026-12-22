@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · Folio{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/studio.css">{% endblock %}
+{% block content %}
+<div class="reading{% if print %} reading--print{% endif %}">
+    <div class="reading-shell">
+        {% if not print %}
+        <div class="reading-toolbar">
+            <a href="/note/{{ note.slug }}">← Edit</a>
+            <a href="/">All notes</a>
+            <a class="spacer" href="/print/{{ note.slug }}" target="_blank" rel="noopener">Print / PDF ↗</a>
+        </div>
+        {% endif %}
+        <h1 class="reading-title">{{ note.title }}</h1>
+        <div class="manuscript-content folio-prose">{{ body_html|safe }}</div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+<script src="/static/vendor/katex/katex.min.js" defer></script>
+<script src="/static/vendor/katex/contrib/auto-render.min.js" defer></script>
+<script src="/static/vendor/mermaid/mermaid.min.js" defer></script>
+<script src="/static/js/reading.js" defer></script>
+{% endblock %}

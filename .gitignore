@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node / build
+editor/node_modules/
+static/js/editor.bundle.js
+static/vendor/
+
+# Runtime data
+vault/
+data/
+
+.DS_Store

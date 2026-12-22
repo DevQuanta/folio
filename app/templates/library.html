@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Folio{% endblock %}
+{% block content %}
+<section class="library-hero">
+    <div class="shell">
+        <h1>Your notes<span>.</span></h1>
+        <p>{{ notes|length }} note{{ '' if notes|length == 1 else 's' }}{% if notes %} · most recent first{% endif %}</p>
+    </div>
+</section>
+<div class="shell library">
+    {% if notes %}
+    <ul class="note-list" aria-label="Your notes">
+        {% for note in notes %}
+        <li class="note-tile">
+            <a class="note-tile-main" href="/note/{{ note.slug }}">
+                <h3>{{ note.title }}</h3>
+                <p class="note-excerpt">{{ note.excerpt or 'Empty note' }}</p>
+            </a>
+            <div class="note-tile-meta">
+                {% for tag in note.tags %}<span class="portal-tag">{{ tag }}</span>{% endfor %}
+                <time datetime="{{ note.updated }}" data-reltime>{{ note.updated }}</time>
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <section class="empty">
+        <h3>Nothing here yet.</h3>
+        <p>Start a note and Folio saves it to your vault as a plain Markdown file — yours to edit anywhere.</p>
+        <button class="button button--gold" data-new-note>New note <span aria-hidden="true">+</span></button>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

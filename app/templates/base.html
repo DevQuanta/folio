@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#251344" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#191230" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23251344'/><text x='16' y='23' font-family='Georgia,serif' font-size='19' font-weight='700' text-anchor='middle' fill='%23f5ce57'>F</text></svg>">
+    <title>{% block title %}Folio{% endblock %}</title>
+    <script>
+        /* Set the theme before first paint to avoid a flash. */
+        (function () {
+            try {
+                var stored = localStorage.getItem("folio-theme");
+                var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.setAttribute("data-theme", theme);
+            } catch (e) { document.documentElement.setAttribute("data-theme", "light"); }
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/css/tokens.css">
+    <link rel="stylesheet" href="/static/css/app.css">
+    {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-active="{{ active or '' }}">
+    <a class="skip-link" href="#main">Skip to content</a>
+    {% block header %}
+    <header class="site-header">
+        <div class="shell header-inner">
+            <a class="brand" href="/">Folio<span aria-hidden="true">.</span></a>
+            <nav class="site-nav" aria-label="Main">
+                <button type="button" class="nav-search" data-palette-open>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span>Search</span><kbd>⌘K</kbd>
+                </button>
+                <button type="button" class="nav-icon-button" data-theme-toggle aria-label="Switch theme" title="Switch light / dark">
+                    <svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                    <svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+                </button>
+                <button type="button" class="button button--gold button--small" data-new-note>New note <span aria-hidden="true">+</span></button>
+            </nav>
+        </div>
+    </header>
+    {% endblock %}
+    <main id="main">{% block content %}{% endblock %}</main>
+    <div class="palette" data-palette hidden>
+        <div class="palette-backdrop" data-palette-close></div>
+        <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search notes">
+            <input class="palette-input" data-palette-input type="text" placeholder="Search notes…" autocomplete="off" spellcheck="false">
+            <ul class="palette-results" data-palette-results></ul>
+        </div>
+    </div>
+    <script src="/static/js/mermaid-theme.js" defer></script>
+    <script src="/static/js/app.js" defer></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

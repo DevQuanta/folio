@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · Folio{% endblock %}
+{% block body_class %}is-editor{% endblock %}
+{% block header %}{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/css/studio.css">
+<link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+{% endblock %}
+{% block content %}
+<div class="app-shell" data-studio
+     data-note-slug="{{ note.slug }}"
+     data-upload-url="/api/assets"
+     data-backlinks-url="/api/notes/{{ note.slug }}/backlinks"
+     data-side="closed" data-focus-mode="off">
+    <header class="editor-bar">
+        <a class="editor-brand" href="/">Folio<span aria-hidden="true">.</span></a>
+        <span class="portal-save-status" id="save-status" role="status" aria-live="polite" aria-atomic="true" data-state="saved">Saved</span>
+        <button class="portal-retry" id="retry-save" type="button" hidden>Retry</button>
+        <div class="editor-bar-actions">
+            <button class="bar-button" type="button" data-sidebar-toggle aria-pressed="false" aria-controls="editor-side" title="Toggle panel">Panel</button>
+            <a class="bar-button" href="/note/{{ note.slug }}/read">Reading</a>
+            <button class="bar-button" type="button" data-rename>Rename</button>
+            <button class="bar-button" type="button" data-delete>Delete</button>
+            <button class="bar-button bar-button--icon" type="button" data-theme-toggle aria-label="Switch theme" title="Switch light / dark">
+                <svg data-icon-moon viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                <svg data-icon-sun viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+            </button>
+            <button class="bar-button bar-button--focus" type="button" data-focus aria-pressed="false" aria-label="Enter focus mode" title="Focus mode (⌘\)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span data-focus-label>Focus</span>
+            </button>
+        </div>
+    </header>
+    <div class="editor-toolbar" data-writing-toolbar role="group" aria-label="Formatting">
+        <div class="writing-group">
+            <button class="writing-icon-button" data-command="undo" type="button" aria-label="Undo" title="Undo (⌘Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 10 4 15l5 5M4 15h11a5 5 0 0 0 0-10h-2"/></svg></button>
+            <button class="writing-icon-button" data-command="redo" type="button" aria-label="Redo" title="Redo (⌘⇧Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 10 5 5-5 5m5-5H9A5 5 0 0 1 9 5h2"/></svg></button>
+        </div>
+        <div class="writing-group">
+            <select class="writing-style" data-style aria-label="Text style">
+                <option value="paragraph">Body text</option>
+                <option value="1">Heading 1</option>
+                <option value="2">Heading 2</option>
+                <option value="3">Heading 3</option>
+                <option value="4">Heading 4</option>
+                <option value="5">Heading 5</option>
+                <option value="6">Heading 6</option>
+                <option value="quote">Quote</option>
+                <option value="code">Code block</option>
+            </select>
+        </div>
+        <div class="writing-group">
+            <button class="writing-icon-button writing-letter" data-command="bold" type="button" title="Bold (⌘B)" aria-label="Bold" aria-pressed="false"><strong>B</strong></button>
+            <button class="writing-icon-button writing-letter" data-command="italic" type="button" title="Italic (⌘I)" aria-label="Italic" aria-pressed="false"><em>I</em></button>
+            <button class="writing-icon-button writing-letter" data-command="strike" type="button" title="Strikethrough" aria-label="Strikethrough" aria-pressed="false"><s>S</s></button>
+            <button class="writing-icon-button writing-letter" data-command="code" type="button" title="Inline code" aria-label="Inline code" aria-pressed="false"><code>&lt;&gt;</code></button>
+        </div>
+        <div class="writing-group">
+            <button class="writing-icon-button" data-command="bulletList" type="button" title="Bullet list" aria-label="Bullet list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4" cy="6" r=".7"/><circle cx="4" cy="12" r=".7"/><circle cx="4" cy="18" r=".7"/></svg></button>
+            <button class="writing-icon-button" data-command="orderedList" type="button" title="Numbered list" aria-label="Numbered list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3 4l2-1v6M3 9h4M3 13c0-2 4-2 4 0 0 1-4 3-4 5h4"/></svg></button>
+            <button class="writing-icon-button" data-command="taskList" type="button" title="Task list" aria-label="Task list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5 6 8.5l4-4M4 15.5l2 2 4-4M14 7h6M14 17h6"/></svg></button>
+            <button class="writing-icon-button" data-command="blockquote" type="button" title="Quote" aria-label="Quote" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 7v10M10 8h9M10 12h9M10 16h6"/></svg></button>
+            <button class="writing-icon-button" data-command="codeBlock" type="button" title="Code block" aria-label="Code block" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 8-4 4 4 4M15 8l4 4-4 4"/></svg></button>
+            <button class="writing-icon-button" data-command="table" type="button" title="Table" aria-label="Insert table"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/></svg></button>
+            <button class="writing-icon-button" data-command="horizontalRule" type="button" title="Divider" aria-label="Divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+        </div>
+        <div class="writing-group writing-group--last">
+            <button class="writing-icon-button" data-link-open type="button" title="Add a link" aria-label="Add a link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5l4-4M7.5 15.5l-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0M16.5 8.5l1-1a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/></svg></button>
+            <button class="writing-insert-button" data-image-open type="button" title="Add an image" aria-label="Add an image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L5 21"/></svg><span>Image</span></button>
+            <button class="writing-insert-button" data-wikilink-open type="button" title="Link to a note" aria-label="Link to a note">[[ ]]</button>
+        </div>
+    </div>
+    <div class="editor-body">
+        <div class="editor-scroll">
+            <div class="editor-column">
+                <p class="writing-load-status" data-load-status role="status">Loading editor…</p>
+                <label class="sr-only" for="folio-title">Title</label>
+                <textarea id="folio-title" class="editor-title" rows="1" placeholder="Untitled note" spellcheck="false">{{ note.title }}</textarea>
+                <div id="folio-editor" class="editor-content"></div>
+                <noscript><p>JavaScript is required to edit here. Your saved note is unchanged.</p></noscript>
+            </div>
+        </div>
+        <aside class="editor-side" id="editor-side" aria-label="Outline and backlinks">
+            <section class="context-panel">
+                <h2>Outline</h2>
+                <ul class="outline" data-outline><li class="context-empty">No headings yet.</li></ul>
+            </section>
+            <section class="context-panel">
+                <h2>Backlinks</h2>
+                <ul class="context-links" data-backlinks><li class="context-empty">No notes link here yet.</li></ul>
+            </section>
+            <section class="context-panel">
+                <h2>Markdown</h2>
+                <p class="context-hint">A plain <code>.md</code> file in your vault. Type <code>[[</code> to link a note; <code>$…$</code> for maths; a <code>```mermaid</code> fence for diagrams.</p>
+                <a class="portal-text-link" href="/print/{{ note.slug }}">Print / PDF ↗</a>
+            </section>
+        </aside>
+    </div>
+    <footer class="editor-status">
+        <span data-word-count aria-live="off">0 words</span><span class="meta-sep" aria-hidden="true"></span><span data-reading-time>0 min</span>
+    </footer>
+    <dialog class="writing-dialog" data-image-dialog aria-labelledby="image-dialog-title">
+        <h2 id="image-dialog-title">Add an image</h2>
+        <div class="portal-field"><label for="folio-image-file">Image</label><input id="folio-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
+        <div class="portal-field"><label for="folio-image-alt">Alternative text</label><input id="folio-image-alt" type="text" maxlength="200" placeholder="Describe the image"></div>
+        <p class="writing-dialog-status" role="status" aria-live="polite" data-image-status></p>
+        <div class="writing-dialog-actions">
+            <button class="button button--outline button--small" type="button" data-image-close>Cancel</button>
+            <button class="button button--gold button--small" type="button" data-image-insert>Add image</button>
+        </div>
+    </dialog>
+    <dialog class="writing-dialog" data-link-dialog aria-labelledby="link-dialog-title">
+        <h2 id="link-dialog-title">Add a link</h2>
+        <div class="portal-field"><label for="folio-link-url">URL</label><input id="folio-link-url" type="url" placeholder="https://"></div>
+        <div class="portal-field"><label for="folio-link-label">Text</label><input id="folio-link-label" type="text"></div>
+        <p class="writing-dialog-status" role="status" aria-live="polite" data-link-status></p>
+        <div class="writing-dialog-actions">
+            <button class="button button--outline button--small" type="button" data-link-close>Cancel</button>
+            <button class="button button--outline button--small" type="button" data-link-remove hidden>Remove link</button>
+            <button class="button button--gold button--small" type="button" data-link-insert>Apply</button>
+        </div>
+    </dialog>
+    <div class="wikilink-menu" data-wikilink-menu hidden></div>
+</div>
+<script id="folio-note" type="application/json">{{ initial_json|safe }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="/static/vendor/mermaid/mermaid.min.js" defer></script>
+<script src="/static/js/editor.bundle.js" defer></script>
+{% endblock %}
